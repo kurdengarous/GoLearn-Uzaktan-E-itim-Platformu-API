@@ -5,6 +5,7 @@ import (
 	"golearn/models"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -15,7 +16,7 @@ func GetCourses(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
 	category := c.Query("category")
-	sort := c.DefaultQuery("sort", "created_at desc")
+	sortQuery := c.DefaultQuery("sort", "created_at desc")
 
 	if page < 1 {
 		page = 1
@@ -33,6 +34,24 @@ func GetCourses(c *gin.Context) {
 
 	var total int64
 	query.Count(&total)
+
+	sortField := "created_at"
+	sortDir := "desc"
+	allowedSortFields := map[string]bool{
+		"created_at": true,
+		"title":      true,
+	}
+	parts := strings.Fields(sortQuery)
+	if len(parts) >= 1 && allowedSortFields[parts[0]] {
+		sortField = parts[0]
+	}
+	if len(parts) >= 2 {
+		dir := strings.ToLower(parts[1])
+		if dir == "asc" || dir == "desc" {
+			sortDir = dir
+		}
+	}
+	sort := sortField + " " + sortDir
 
 	query.Order(sort).Offset(offset).Limit(limit).Find(&courses)
 
