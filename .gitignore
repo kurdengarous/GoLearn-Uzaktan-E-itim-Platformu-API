@@ -1,0 +1,4 @@
+golearn.db
+data/
+*.exe
+.env
