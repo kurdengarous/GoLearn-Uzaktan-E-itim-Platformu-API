@@ -1,0 +1,11 @@
+version: "3.8"
+services:
+  golearn:
+    build: .
+    ports:
+      - "8090:8090"
+    environment:
+      - DB_PATH=/app/data/golearn.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
