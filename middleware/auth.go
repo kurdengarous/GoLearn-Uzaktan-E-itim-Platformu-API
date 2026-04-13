@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -9,7 +10,12 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var JWTSecret = []byte("golearn-secret-key-2026")
+func jwtSecret() []byte {
+	if v := os.Getenv("JWT_SECRET"); v != "" {
+		return []byte(v)
+	}
+	return []byte("golearn-secret-key-2026")
+}
 
 func GenerateToken(userID uint, role string) (string, error) {
 	claims := jwt.MapClaims{
@@ -18,7 +24,7 @@ func GenerateToken(userID uint, role string) (string, error) {
 		"exp":     time.Now().Add(24 * time.Hour).Unix(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(JWTSecret)
+	return token.SignedString(jwtSecret())
 }
 
 func AuthMiddleware() gin.HandlerFunc {
@@ -32,7 +38,7 @@ func AuthMiddleware() gin.HandlerFunc {
 
 		tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
 		token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
-			return JWTSecret, nil
+			return jwtSecret(), nil
 		})
 		if err != nil || !token.Valid {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "Geçersiz token"})
